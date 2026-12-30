@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -99,7 +100,7 @@ fun OperaBigCard(
 
                 Column {
                     Text(
-                        text = "看戏",
+                        text = stringResource(R.string.opera_big_card_title),
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
@@ -128,7 +129,7 @@ fun OperaBigCard(
                 ) {
                     Icon(
                         imageVector = Icons.Default.VolumeUp,
-                        contentDescription = "听一听这是什么",
+                        contentDescription = stringResource(R.string.opera_big_card_speaker_desc),
                         modifier = Modifier.size(46.dp),
                         tint = MaterialTheme.colorScheme.primary
                     )

@@ -20,11 +20,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import android.graphics.BitmapFactory
+import tech.huangsh.onetap.R
 import tech.huangsh.onetap.data.model.Contact
 
 /**
@@ -84,8 +86,8 @@ fun CallContactListScreen(
     onBack: () -> Unit
 ) {
     val title = when (callType) {
-        CallType.VIDEO -> "打视频电话"
-        CallType.PHONE -> "打电话"
+        CallType.VIDEO -> stringResource(R.string.contact_video_call_title)
+        CallType.PHONE -> stringResource(R.string.contact_phone_call)
     }
 
     Column(
@@ -209,8 +211,8 @@ private fun CallContactCard(
                     // 提示语
                     Text(
                         text = when (callType) {
-                            CallType.VIDEO -> "点一下就能视频"
-                            CallType.PHONE -> "点一下就能通话"
+                            CallType.VIDEO -> stringResource(R.string.call_hint_video)
+                            CallType.PHONE -> stringResource(R.string.call_hint_phone)
                         },
                         fontSize = 18.sp,
                         color = MaterialTheme.colorScheme.primary,
@@ -231,7 +233,7 @@ private fun CallContactCard(
             ) {
                 Icon(
                     imageVector = Icons.Default.VolumeUp,
-                    contentDescription = "念一下这是谁",
+                    contentDescription = stringResource(R.string.call_speaker_desc),
                     modifier = Modifier.size(46.dp),
                     tint = MaterialTheme.colorScheme.primary
                 )
@@ -375,8 +377,8 @@ private fun EmptyCallHint(callType: CallType) {
 
             Text(
                 text = when (callType) {
-                    CallType.VIDEO -> "还没有能视频的人"
-                    CallType.PHONE -> "还没有能打电话的人"
+                    CallType.VIDEO -> stringResource(R.string.call_empty_video)
+                    CallType.PHONE -> stringResource(R.string.call_empty_phone)
                 },
                 fontSize = 26.sp,
                 fontWeight = FontWeight.Bold,
@@ -386,7 +388,7 @@ private fun EmptyCallHint(callType: CallType) {
             Spacer(Modifier.height(16.dp))
 
             Text(
-                text = "去「设置 → 联系人管理」里添加，\n并勾选对应的通话方式",
+                text = stringResource(R.string.call_empty_add_hint),
                 fontSize = 18.sp,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center

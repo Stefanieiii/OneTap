@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -31,6 +32,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import kotlinx.coroutines.delay
+import tech.huangsh.onetap.R
 import tech.huangsh.onetap.data.model.Opera
 
 /**
@@ -216,7 +218,7 @@ fun OperaPlayerScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "戏",
+                    text = stringResource(R.string.opera_player_title),
                     fontSize = 160.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF2196F3).copy(alpha = 0.3f)
@@ -332,7 +334,7 @@ fun OperaPlayerScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Replay10,
-                        contentDescription = "后退十秒",
+                        contentDescription = stringResource(R.string.opera_player_rewind_desc),
                         modifier = Modifier.size(40.dp),
                         tint = Color.White
                     )
@@ -354,7 +356,7 @@ fun OperaPlayerScreen(
                 ) {
                     Icon(
                         imageVector = if (isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
-                        contentDescription = if (isPlaying) "暂停" else "播放",
+                        contentDescription = if (isPlaying) stringResource(R.string.opera_player_pause) else stringResource(R.string.opera_player_play),
                         modifier = Modifier.size(56.dp),
                         tint = Color.White
                     )
@@ -375,7 +377,7 @@ fun OperaPlayerScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Forward10,
-                        contentDescription = "前进十秒",
+                        contentDescription = stringResource(R.string.opera_player_forward_desc),
                         modifier = Modifier.size(40.dp),
                         tint = Color.White
                     )

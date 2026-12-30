@@ -343,14 +343,14 @@ fun ImportContactsBottomSheet(
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = onSearchQueryChange,
-                        label = { Text("搜索联系人") },
+                        label = { Text(stringResource(R.string.search_contacts)) },
                         leadingIcon = {
-                            Icon(Icons.Default.Search, contentDescription = "搜索")
+                            Icon(Icons.Default.Search, contentDescription = stringResource(R.string.common_search))
                         },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { onSearchQueryChange("") }) {
-                                    Icon(Icons.Default.Close, contentDescription = "清除")
+                                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_clear))
                                 }
                             }
                         },
@@ -387,7 +387,7 @@ fun ImportContactsBottomSheet(
                                 verticalArrangement = Arrangement.Center
                             ) {
                                 Text(
-                                    text = "未找到匹配的联系人",
+                                    text = stringResource(R.string.contact_no_match),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -465,9 +465,9 @@ fun ImportContactsBottomSheet(
                         ) {
                             Text(
                                 text = if (selectedContacts.isEmpty()) {
-                                    "导入"
+                                    stringResource(R.string.import_action)
                                 } else {
-                                    "导入 (${selectedContacts.size})"
+                                    stringResource(R.string.import_action_count, selectedContacts.size)
                                 },
                                 style = MaterialTheme.typography.bodyLarge
                             )

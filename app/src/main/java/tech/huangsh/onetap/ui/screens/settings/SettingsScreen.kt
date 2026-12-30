@@ -149,7 +149,7 @@ fun SettingsScreen(
             //   这样引导页就永远不会自己冒出来了。
             SettingsItem(
                 icon = Icons.Default.Warning,
-                title = "重新检查手机设置",
+                title = stringResource(R.string.settings_recheck_phone),
                 onClick = {
                     // 用一次性的 Intent extra 通知 MainActivity 本次显示引导页。
                     // 💡 不能清 ever_setup_done，那个一旦清了就再也回不去。
@@ -292,7 +292,7 @@ fun LauncherSettingsSection(settingsViewModel: SettingsViewModel) {
             SettingsItemWithDescription(
                 icon = Icons.Default.DisplaySettings,
                 title = stringResource(R.string.open_launcher_settings),
-                description = "如果上方方法无效，请使用此选项",
+                description = stringResource(R.string.settings_open_launcher_fallback),
                 onClick = {
                     settingsViewModel.openDefaultAppSettings()
                 }
@@ -469,11 +469,11 @@ fun AnnounceSettingsSection(
                 Spacer(modifier = Modifier.width(20.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "点卡片时说话",
+                        text = stringResource(R.string.settings_announce_on_tap),
                         style = MaterialTheme.typography.titleMedium
                     )
                     Text(
-                        text = "点一下卡片，先念出名字再打开",
+                        text = stringResource(R.string.settings_announce_on_tap_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
@@ -561,13 +561,13 @@ fun HourlyChimeSettingsSection(
                 Spacer(modifier = Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "整点报时",
+                        text = stringResource(R.string.settings_hourly_chime),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "每到整点念一句「现在几点了」",
+                        text = stringResource(R.string.settings_hourly_chime_desc),
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
@@ -591,7 +591,7 @@ fun HourlyChimeSettingsSection(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "只在",
+                        text = stringResource(R.string.settings_hourly_chime_only),
                         fontSize = 18.sp,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                     )
@@ -605,7 +605,7 @@ fun HourlyChimeSettingsSection(
 
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "到",
+                        text = stringResource(R.string.settings_hourly_chime_to),
                         fontSize = 18.sp,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                     )
@@ -619,7 +619,7 @@ fun HourlyChimeSettingsSection(
 
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "之间报",
+                        text = stringResource(R.string.settings_hourly_chime_between),
                         fontSize = 18.sp,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                     )
@@ -630,13 +630,13 @@ fun HourlyChimeSettingsSection(
                 // 跨零点提示
                 if (settings.chimeStartHour > settings.chimeEndHour) {
                     Text(
-                        text = "⚠️ 起始时间晚于结束时间，表示跨夜报时",
+                        text = stringResource(R.string.settings_hourly_chime_cross_midnight),
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.primary
                     )
                 } else {
                     Text(
-                        text = "建议 6 点到 21 点，晚上不打扰休息",
+                        text = stringResource(R.string.settings_hourly_chime_suggestion),
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                     )
@@ -648,7 +648,7 @@ fun HourlyChimeSettingsSection(
     // ===== 起始小时选择器 =====
     if (showStartPicker) {
         HourPickerDialog(
-            title = "从几点开始报时",
+            title = stringResource(R.string.settings_hourly_chime_start_title),
             currentHour = settings.chimeStartHour,
             onDismiss = { showStartPicker = false },
             onSelect = { hour ->
@@ -661,7 +661,7 @@ fun HourlyChimeSettingsSection(
     // ===== 结束小时选择器 =====
     if (showEndPicker) {
         HourPickerDialog(
-            title = "到几点停止报时",
+            title = stringResource(R.string.settings_hourly_chime_end_title),
             currentHour = settings.chimeEndHour,
             onDismiss = { showEndPicker = false },
             onSelect = { hour ->
@@ -685,7 +685,7 @@ private fun HourPickerButton(hour: Int, onClick: () -> Unit) {
         modifier = Modifier.clickable { onClick() }
     ) {
         Text(
-            text = "${hour}点",
+            text = stringResource(R.string.settings_hour_picker_hour, hour),
             fontSize = 18.sp,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.primary,
@@ -733,7 +733,7 @@ private fun HourPickerDialog(
                             .clickable { onSelect(hour) }
                     ) {
                         Text(
-                            text = "$hour 点",
+                            text = stringResource(R.string.settings_hour_dialog_hour, hour),
                             fontSize = 18.sp,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                             color = if (selected) {
@@ -749,7 +749,7 @@ private fun HourPickerDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("取消", fontSize = 18.sp)
+                Text(stringResource(R.string.cancel), fontSize = 18.sp)
             }
         }
     )
@@ -816,13 +816,13 @@ fun CallEndHomeSettingsSection(
                 Spacer(modifier = Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "打完电话自动回桌面",
+                        text = stringResource(R.string.call_end_home_title),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "通话结束自动回到桌面，不用自己找路",
+                        text = stringResource(R.string.call_end_home_subtitle),
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
@@ -850,14 +850,14 @@ fun CallEndHomeSettingsSection(
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(
-                            text = "⚠️ 还需要开启无障碍服务才能用",
+                            text = stringResource(R.string.settings_call_end_home_need_accessibility),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.primary
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "在系统设置里找到「打完电话自动回桌面」并开启",
+                            text = stringResource(R.string.settings_call_end_home_accessibility_hint),
                             fontSize = 14.sp,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                         )
@@ -869,7 +869,7 @@ fun CallEndHomeSettingsSection(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(8.dp)
                         ) {
-                            Text("去开启无障碍服务", fontSize = 16.sp)
+                            Text(stringResource(R.string.settings_open_accessibility), fontSize = 16.sp)
                         }
                     }
                 }
@@ -941,13 +941,13 @@ fun ScreenOnHomeSettingsSection() {
                 Spacer(modifier = Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "开屏就回桌面",
+                        text = stringResource(R.string.settings_screen_on_home),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "不管在哪个页面，关屏再打开都回到桌面",
+                        text = stringResource(R.string.settings_screen_on_home_desc),
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
@@ -965,7 +965,7 @@ fun ScreenOnHomeSettingsSection() {
 
             // 说明：解释这个功能解决什么问题
             Text(
-                text = "💡 老人进了不认识的页面，习惯关屏再开。开启后，再打开就是桌面。",
+                text = stringResource(R.string.settings_screen_on_home_tip),
                 fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
                 lineHeight = 20.sp

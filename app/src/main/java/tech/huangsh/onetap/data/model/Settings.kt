@@ -13,7 +13,7 @@ data class Settings(
     val launcherMode: Boolean = true,
     val floatingBallEnabled: Boolean = true,
     val autoStartEnabled: Boolean = true,
-    val password: String = "123456", // 默认密码
+    val password: String = "123456", // 默认密码（当前版本未启用，保留以兼容已写入的 DataStore 数据）
     val isDefaultLauncher: Boolean = false, // 是否为默认桌面
     val showExitLauncher: Boolean = true, // 是否显示退出桌面功能
     val launcherExitConfirmation: Boolean = true, // 退出桌面时是否需要确认

@@ -279,11 +279,32 @@ git fetch upstream
 git merge upstream/master
 ```
 
+### 发布新版本
+
+维护者自己发版时的固定流程：
+
+1. 改 `app/build.gradle.kts`：`versionCode` 递增（每次必加 1）、`versionName` 改为新版本号
+2. 在 [CHANGELOG.md](CHANGELOG.md) 顶部加一节，写明新增/修复
+3. 提交并打 tag（tag 名与 `versionName` 一致，例如 `v1.1`）
+```bash
+git tag v1.1
+git push origin master --tags
+```
+4. 构建并挂到 Release
+```bash
+gradlew.bat assembleDebug
+gh release create v1.1 "app/build/outputs/apk/debug/app-debug.apk#OneTap-v1.1.apk" `
+  --repo Stefanieiii/OneTap --title "OneTap 一键通 v1.1" --notes "见 CHANGELOG"
+```
+5. 更新 README「下载与安装」里的直链
+
 ### 代码规范
 - 遵循Kotlin编码规范
 - 使用有意义的变量和函数命名
 - 添加适当的注释
-- 确保代码通过所有测试
+- 界面文案统一放 `res/values/strings.xml`，不要在 Compose 里硬编码中文
+- 缩进/换行等格式约定见 `.editorconfig`
+- 提交前确保 `gradlew build` 通过（CI 也会跑）
 
 ## 📄 开源协议
 

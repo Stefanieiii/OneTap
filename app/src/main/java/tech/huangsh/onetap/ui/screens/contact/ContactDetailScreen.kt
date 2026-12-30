@@ -346,7 +346,7 @@ fun ContactDetailScreen(
                     item {
                         Column(modifier = Modifier.fillMaxWidth()) {
                             Text(
-                                text = "这个人出现在哪些卡片里？",
+                                text = stringResource(R.string.contact_card_visibility_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.Bold
@@ -355,7 +355,7 @@ fun ContactDetailScreen(
                             Spacer(modifier = Modifier.height(4.dp))
 
                             Text(
-                                text = "两个都勾 = 两个列表里都有她",
+                                text = stringResource(R.string.contact_card_visibility_desc),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -366,10 +366,10 @@ fun ContactDetailScreen(
                             CallOptionRow(
                                 checked = hasVideoCall,
                                 onCheckedChange = { hasVideoCall = it },
-                                title = "打视频电话",
-                                subtitle = "点一下就能见到人（微信视频）",
+                                title = stringResource(R.string.contact_video_call_title),
+                                subtitle = stringResource(R.string.contact_video_call_option_desc),
                                 warning = if (hasVideoCall && wechatNickname.isBlank()) {
-                                    "请先填上面的「微信昵称」"
+                                    stringResource(R.string.contact_need_wechat_nickname)
                                 } else null
                             )
 
@@ -379,10 +379,10 @@ fun ContactDetailScreen(
                             CallOptionRow(
                                 checked = hasPhoneCall,
                                 onCheckedChange = { hasPhoneCall = it },
-                                title = "打电话",
-                                subtitle = "点一下就能听到声音（普通电话）",
+                                title = stringResource(R.string.contact_phone_call),
+                                subtitle = stringResource(R.string.contact_phone_call_option_desc),
                                 warning = if (hasPhoneCall && phone.isBlank()) {
-                                    "请先填上面的「手机号」"
+                                    stringResource(R.string.contact_need_phone)
                                 } else null
                             )
 
@@ -390,7 +390,7 @@ fun ContactDetailScreen(
                             if (!hasVideoCall && !hasPhoneCall) {
                                 Spacer(modifier = Modifier.height(12.dp))
                                 Text(
-                                    text = "⚠️ 至少要勾一个，否则主页上找不到这个人",
+                                    text = stringResource(R.string.contact_pick_one_warning),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.error
                                 )
@@ -503,7 +503,7 @@ fun AvatarPickerBottomSheet(
                 .padding(20.dp)
         ) {
             Text(
-                text = "选择头像",
+                text = stringResource(R.string.contact_pick_avatar),
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.padding(bottom = 24.dp)
             )
@@ -524,14 +524,14 @@ fun AvatarPickerBottomSheet(
                         // 使用系统相册应用的真实图标
                         Image(
                             bitmap = galleryIcon.toBitmap(128, 128).asImageBitmap(),
-                            contentDescription = "从相册选择",
+                            contentDescription = stringResource(R.string.contact_pick_from_gallery),
                             modifier = Modifier.size(64.dp)
                         )
                     } else {
                         // 降级使用Material图标
                         Icon(
                             imageVector = Icons.Default.Image,
-                            contentDescription = "从相册选择",
+                            contentDescription = stringResource(R.string.contact_pick_from_gallery),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(64.dp)
                         )
@@ -549,14 +549,14 @@ fun AvatarPickerBottomSheet(
                         // 使用系统相机应用的真实图标
                         Image(
                             bitmap = cameraIcon.toBitmap(128, 128).asImageBitmap(),
-                            contentDescription = "拍照",
+                            contentDescription = stringResource(R.string.contact_take_photo),
                             modifier = Modifier.size(64.dp)
                         )
                     } else {
                         // 降级使用Material图标
                         Icon(
                             imageVector = Icons.Default.CameraAlt,
-                            contentDescription = "拍照",
+                            contentDescription = stringResource(R.string.contact_take_photo),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(64.dp)
                         )

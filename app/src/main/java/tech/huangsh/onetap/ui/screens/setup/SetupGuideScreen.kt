@@ -19,9 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import tech.huangsh.onetap.R
 import tech.huangsh.onetap.utils.PermissionChecker
 
 /**
@@ -126,7 +128,7 @@ fun SetupGuideScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "先把手机设置好",
+                text = stringResource(R.string.setup_title),
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
@@ -135,7 +137,7 @@ fun SetupGuideScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "下面几项是手机系统设置，不做的话有些功能会时好时坏。\n一项一项来，做完打勾。",
+                text = stringResource(R.string.setup_subtitle),
                 fontSize = 18.sp,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                 lineHeight = 26.sp
@@ -206,7 +208,7 @@ fun SetupGuideScreen(
                 )
             ) {
                 Text(
-                    text = if (requiredDone) "全部完成，开始使用" else "还有项目没完成",
+                    text = if (requiredDone) stringResource(R.string.setup_finish) else stringResource(R.string.setup_incomplete),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -220,7 +222,7 @@ fun SetupGuideScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "先跳过，以后再说",
+                        text = stringResource(R.string.setup_skip),
                         fontSize = 16.sp,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                     )
@@ -238,7 +240,7 @@ fun SetupGuideScreen(
             onDismissRequest = { showSkipWarning = false },
             title = {
                 Text(
-                    text = if (missing.isEmpty()) "确认完成" else "还有 ${missing.size} 项没做",
+                    text = if (missing.isEmpty()) stringResource(R.string.setup_confirm_done) else stringResource(R.string.setup_missing_count, missing.size),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -247,12 +249,12 @@ fun SetupGuideScreen(
                 Column {
                     if (missing.isEmpty()) {
                         Text(
-                            text = "必需的项目都完成了，可以开始使用。",
+                            text = stringResource(R.string.setup_all_required_done),
                             fontSize = 17.sp
                         )
                     } else {
                         Text(
-                            text = "这些没做的话，对应的功能会不正常：",
+                            text = stringResource(R.string.setup_missing_warning),
                             fontSize = 17.sp
                         )
                         Spacer(modifier = Modifier.height(10.dp))
@@ -272,12 +274,12 @@ fun SetupGuideScreen(
                     showSkipWarning = false
                     onFinish()
                 }) {
-                    Text("仍然继续", fontSize = 17.sp)
+                    Text(stringResource(R.string.setup_continue_anyway), fontSize = 17.sp)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showSkipWarning = false }) {
-                    Text("回去做完", fontSize = 17.sp)
+                    Text(stringResource(R.string.setup_go_back), fontSize = 17.sp)
                 }
             }
         )
@@ -335,7 +337,7 @@ private fun SetupCheckCard(
                     if (!item.required) {
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "（可选）",
+                            text = stringResource(R.string.setup_optional),
                             fontSize = 14.sp,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                         )

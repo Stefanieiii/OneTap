@@ -166,7 +166,7 @@ fun HomeScreen(viewModel: MainViewModel) {
                             val weatherText = if (weatherInfo?.isValid == true) {
                                 "${weatherInfo?.weatherIcon ?: ""} ${weatherInfo?.weather ?: ""} ${weatherInfo?.temperature ?: ""}°C"
                             } else {
-                                "天气暂无"
+                                stringResource(R.string.home_weather_unavailable)
                             }
                             Text(
                                 "$currentLunarDate  $weatherText",
@@ -200,7 +200,7 @@ fun HomeScreen(viewModel: MainViewModel) {
             if (douyinApp != null) {
                 BigAppCard(
                     app = douyinApp,
-                    subtitle = if (announceOnTap) "点一下就能看" else null,
+                    subtitle = if (announceOnTap) stringResource(R.string.home_subtitle_tap_to_watch) else null,
                     showSpeaker = announceOnTap,
                     // 点喇叭：只播报，不打开（让她先确认这是什么）
                     onSpeakerClick = if (announceOnTap) {
@@ -260,7 +260,7 @@ fun HomeScreen(viewModel: MainViewModel) {
             // 这样拆开后奶奶不会搞错"我到底该选哪个按钮"。
             CallBigCard(
                 type = CallCardType.VIDEO,
-                subtitle = if (announceOnTap) "点一下见到人" else null,
+                subtitle = if (announceOnTap) stringResource(R.string.home_subtitle_tap_to_see_person) else null,
                 showSpeaker = announceOnTap,
                 onSpeakerClick = if (announceOnTap) {
                     { viewModel.speakAppName("打视频电话。点一下这里，就能看到人。") }
@@ -303,7 +303,7 @@ fun HomeScreen(viewModel: MainViewModel) {
                 //
                 // 统一成 5 字，和其他卡片对齐：
                 //   点一下就能看 / 点一下见到人 / 点一下听声 / 点一下就能听
-                subtitle = if (announceOnTap) "点一下听声" else null,
+                subtitle = if (announceOnTap) stringResource(R.string.home_subtitle_tap_to_hear) else null,
                 showSpeaker = announceOnTap,
                 onSpeakerClick = if (announceOnTap) {
                     { viewModel.speakAppName("打电话。点一下这里，就能听到声音。") }
@@ -367,7 +367,7 @@ fun HomeScreen(viewModel: MainViewModel) {
             //    - 打视频电话 = 直接视频（给奶奶用，一步到位）
             CallBigCard(
                 type = CallCardType.WECHAT,
-                subtitle = if (announceOnTap) "加好友用" else null,
+                subtitle = if (announceOnTap) stringResource(R.string.home_subtitle_add_friend) else null,
                 showSpeaker = announceOnTap,
                 onSpeakerClick = if (announceOnTap) {
                     { viewModel.speakAppName("微信。点一下这里，就能打开微信。") }
@@ -405,7 +405,7 @@ fun HomeScreen(viewModel: MainViewModel) {
             //      多一个入口不影响，少一个反而别扭。
             CallBigCard(
                 type = CallCardType.CONTACTS,
-                subtitle = if (announceOnTap) "家里人用的" else null,
+                subtitle = if (announceOnTap) stringResource(R.string.home_subtitle_for_family) else null,
                 showSpeaker = announceOnTap,
                 onSpeakerClick = if (announceOnTap) {
                     { viewModel.speakAppName("联系人管理。这个是家里人用的，可以添加和修改联系人。") }
@@ -422,7 +422,7 @@ fun HomeScreen(viewModel: MainViewModel) {
             // 排在最后：娱乐主要用抖音了，戏曲作为补充
             // 卡片风格与上面几张完全一致（图标96dp + 喇叭76dp）
             OperaBigCard(
-                subtitle = if (announceOnTap) "点一下就能听" else null,
+                subtitle = if (announceOnTap) stringResource(R.string.home_subtitle_tap_to_listen) else null,
                 showSpeaker = announceOnTap,
                 onSpeakerClick = if (announceOnTap) {
                     { viewModel.speakAppName("看戏。点一下这里，就能听戏曲。") }
@@ -511,7 +511,7 @@ fun HomeScreen(viewModel: MainViewModel) {
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "往上推，还有",
+                        text = stringResource(R.string.home_scroll_hint),
                         fontSize = 18.sp,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.35f)
                     )

@@ -222,7 +222,7 @@ fun AppManagementScreen(
                     } else {
                         Icon(
                             imageVector = Icons.Default.Refresh,
-                            contentDescription = "刷新应用列表",
+                            contentDescription = stringResource(R.string.app_mgmt_refresh_desc),
                             tint = Color.White
                         )
                     }
@@ -244,14 +244,14 @@ fun AppManagementScreen(
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                label = { Text("搜索应用") },
+                label = { Text(stringResource(R.string.app_mgmt_search)) },
                 leadingIcon = {
-                    Icon(Icons.Default.Search, contentDescription = "搜索")
+                    Icon(Icons.Default.Search, contentDescription = stringResource(R.string.common_search))
                 },
                 trailingIcon = {
                     if (searchQuery.isNotEmpty()) {
                         IconButton(onClick = { searchQuery = "" }) {
-                            Icon(Icons.Default.Close, contentDescription = "清除")
+                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_clear))
                         }
                     }
                 },
@@ -293,7 +293,7 @@ fun AppManagementScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "正在刷新应用列表...",
+                        text = stringResource(R.string.app_mgmt_refreshing),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }

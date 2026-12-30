@@ -21,10 +21,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import tech.huangsh.onetap.R
 import tech.huangsh.onetap.data.model.Opera
 
 /**
@@ -96,7 +98,7 @@ fun OperaListScreen(
             Spacer(Modifier.width(16.dp))
 
             Text(
-                text = "看戏",
+                text = stringResource(R.string.opera_list_title),
                 fontSize = 30.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
@@ -121,7 +123,7 @@ fun OperaListScreen(
                 } else {
                     Icon(
                         imageVector = Icons.Default.Refresh,
-                        contentDescription = "重新查找",
+                        contentDescription = stringResource(R.string.opera_refresh_desc),
                         modifier = Modifier.size(28.dp),
                         tint = Color.White
                     )
@@ -143,7 +145,7 @@ fun OperaListScreen(
                             strokeWidth = 5.dp
                         )
                         Spacer(Modifier.height(20.dp))
-                        Text("正在找戏曲…", fontSize = 22.sp)
+                        Text(stringResource(R.string.opera_scanning), fontSize = 22.sp)
                     }
                 }
             }
@@ -252,20 +254,20 @@ private fun OperaCard(
                         Spacer(Modifier.height(6.dp))
 
                         Text(
-                            text = "上次听到 ${formatProgressTime(opera.lastPositionMs)}",
+                            text = stringResource(R.string.opera_last_position, formatProgressTime(opera.lastPositionMs)),
                             fontSize = 18.sp,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Medium
                         )
                     } else if (opera.isFinished) {
                         Text(
-                            text = "听完了，点一下重听",
+                            text = stringResource(R.string.opera_finished_hint),
                             fontSize = 18.sp,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                         )
                     } else {
                         Text(
-                            text = "还没听过",
+                            text = stringResource(R.string.opera_never_played),
                             fontSize = 18.sp,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
                         )
@@ -285,7 +287,7 @@ private fun OperaCard(
             ) {
                 Icon(
                     imageVector = Icons.Default.VolumeUp,
-                    contentDescription = "念一下这是什么戏",
+                    contentDescription = stringResource(R.string.opera_speaker_desc),
                     modifier = Modifier.size(46.dp),
                     tint = MaterialTheme.colorScheme.primary
                 )
@@ -360,7 +362,7 @@ private fun EmptyOperaHint(operaDirPath: String) {
             Spacer(Modifier.height(24.dp))
 
             Text(
-                text = "还没有戏曲",
+                text = stringResource(R.string.opera_empty_title),
                 fontSize = 26.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
@@ -369,7 +371,7 @@ private fun EmptyOperaHint(operaDirPath: String) {
             Spacer(Modifier.height(16.dp))
 
             Text(
-                text = "把戏曲文件放到这个文件夹里：",
+                text = stringResource(R.string.opera_empty_folder_hint),
                 fontSize = 18.sp,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
             )
@@ -393,7 +395,7 @@ private fun EmptyOperaHint(operaDirPath: String) {
             Spacer(Modifier.height(16.dp))
 
             Text(
-                text = "支持 mp4、mkv、mp3 等常见格式",
+                text = stringResource(R.string.opera_empty_formats),
                 fontSize = 18.sp,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
             )

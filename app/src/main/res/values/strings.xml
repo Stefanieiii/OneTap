@@ -139,4 +139,105 @@
   <string name="call_end_home_title">打完电话自动回桌面</string>
   <string name="call_end_home_subtitle">通话结束自动回到桌面，不用自己找路</string>
   <string name="call_end_home_need_accessibility">需要开启无障碍服务才能用</string>
+
+  <!-- 主界面补充 -->
+  <string name="home_weather_unavailable">天气暂无</string>
+  <string name="home_subtitle_tap_to_watch">点一下就能看</string>
+  <string name="home_subtitle_tap_to_see_person">点一下见到人</string>
+  <string name="home_subtitle_tap_to_hear">点一下听声</string>
+  <string name="home_subtitle_add_friend">加好友用</string>
+  <string name="home_subtitle_for_family">家里人用的</string>
+  <string name="home_subtitle_tap_to_listen">点一下就能听</string>
+  <string name="home_scroll_hint">往上推，还有</string>
+
+  <!-- 通话联系人列表 -->
+  <string name="contact_video_call_title">打视频电话</string>
+  <string name="call_hint_video">点一下就能视频</string>
+  <string name="call_hint_phone">点一下就能通话</string>
+  <string name="call_speaker_desc">念一下这是谁</string>
+  <string name="call_empty_video">还没有能视频的人</string>
+  <string name="call_empty_phone">还没有能打电话的人</string>
+  <string name="call_empty_add_hint">去「设置 → 联系人管理」里添加，\n并勾选对应的通话方式</string>
+
+  <!-- 戏曲 -->
+  <string name="opera_list_title">看戏</string>
+  <string name="opera_refresh_desc">重新查找</string>
+  <string name="opera_scanning">正在找戏曲…</string>
+  <string name="opera_last_position">上次听到 %1$s</string>
+  <string name="opera_finished_hint">听完了，点一下重听</string>
+  <string name="opera_never_played">还没听过</string>
+  <string name="opera_speaker_desc">念一下这是什么戏</string>
+  <string name="opera_empty_title">还没有戏曲</string>
+  <string name="opera_empty_folder_hint">把戏曲文件放到这个文件夹里：</string>
+  <string name="opera_empty_formats">支持 mp4、mkv、mp3 等常见格式</string>
+  <string name="opera_big_card_title">看戏</string>
+  <string name="opera_big_card_speaker_desc">听一听这是什么</string>
+  <string name="opera_player_title">戏</string>
+  <string name="opera_player_rewind_desc">后退十秒</string>
+  <string name="opera_player_pause">暂停</string>
+  <string name="opera_player_play">播放</string>
+  <string name="opera_player_forward_desc">前进十秒</string>
+
+  <!-- 首次启动引导页 -->
+  <string name="setup_title">先把手机设置好</string>
+  <string name="setup_subtitle">下面几项是手机系统设置，不做的话有些功能会时好时坏。\n一项一项来，做完打勾。</string>
+  <string name="setup_finish">全部完成，开始使用</string>
+  <string name="setup_incomplete">还有项目没完成</string>
+  <string name="setup_skip">先跳过，以后再说</string>
+  <string name="setup_confirm_done">确认完成</string>
+  <string name="setup_missing_count">还有 %1$d 项没做</string>
+  <string name="setup_all_required_done">必需的项目都完成了，可以开始使用。</string>
+  <string name="setup_missing_warning">这些没做的话，对应的功能会不正常：</string>
+  <string name="setup_continue_anyway">仍然继续</string>
+  <string name="setup_go_back">回去做完</string>
+  <string name="setup_optional">（可选）</string>
+
+  <!-- 设置页补充 -->
+  <string name="settings_recheck_phone">重新检查手机设置</string>
+  <string name="settings_open_launcher_fallback">如果上方方法无效，请使用此选项</string>
+  <string name="settings_announce_on_tap">点卡片时说话</string>
+  <string name="settings_announce_on_tap_desc">点一下卡片，先念出名字再打开</string>
+  <string name="settings_hourly_chime">整点报时</string>
+  <string name="settings_hourly_chime_desc">每到整点念一句「现在几点了」</string>
+  <string name="settings_hourly_chime_only">只在</string>
+  <string name="settings_hourly_chime_to">到</string>
+  <string name="settings_hourly_chime_between">之间报</string>
+  <string name="settings_hourly_chime_cross_midnight">⚠️ 起始时间晚于结束时间，表示跨夜报时</string>
+  <string name="settings_hourly_chime_suggestion">建议 6 点到 21 点，晚上不打扰休息</string>
+  <string name="settings_hourly_chime_start_title">从几点开始报时</string>
+  <string name="settings_hourly_chime_end_title">到几点停止报时</string>
+  <string name="settings_hour_picker_hour">%1$d点</string>
+  <string name="settings_hour_dialog_hour">%1$d 点</string>
+  <string name="settings_call_end_home_need_accessibility">⚠️ 还需要开启无障碍服务才能用</string>
+  <string name="settings_call_end_home_accessibility_hint">在系统设置里找到「打完电话自动回桌面」并开启</string>
+  <string name="settings_open_accessibility">去开启无障碍服务</string>
+  <string name="settings_screen_on_home">开屏就回桌面</string>
+  <string name="settings_screen_on_home_desc">不管在哪个页面，关屏再打开都回到桌面</string>
+  <string name="settings_screen_on_home_tip">💡 老人进了不认识的页面，习惯关屏再开。开启后，再打开就是桌面。</string>
+
+  <!-- 联系人详情补充 -->
+  <string name="contact_card_visibility_title">这个人出现在哪些卡片里？</string>
+  <string name="contact_card_visibility_desc">两个都勾 = 两个列表里都有她</string>
+  <string name="contact_video_call_option_desc">点一下就能见到人（微信视频）</string>
+  <string name="contact_phone_call_option_desc">点一下就能听到声音（普通电话）</string>
+  <string name="contact_need_wechat_nickname">请先填上面的「微信昵称」</string>
+  <string name="contact_need_phone">请先填上面的「手机号」</string>
+  <string name="contact_pick_one_warning">⚠️ 至少要勾一个，否则主页上找不到这个人</string>
+  <string name="contact_pick_avatar">选择头像</string>
+  <string name="contact_pick_from_gallery">从相册选择</string>
+  <string name="contact_take_photo">拍照</string>
+
+  <!-- 联系人管理补充 -->
+  <string name="contact_no_match">未找到匹配的联系人</string>
+  <string name="import_action">导入</string>
+  <string name="import_action_count">导入 (%1$d)</string>
+
+  <!-- 应用管理补充 -->
+  <string name="app_mgmt_refresh_desc">刷新应用列表</string>
+  <string name="app_mgmt_search">搜索应用</string>
+  <string name="app_mgmt_refreshing">正在刷新应用列表...</string>
+
+  <!-- 通用 -->
+  <string name="common_search">搜索</string>
+  <string name="common_clear">清除</string>
 </resources>
