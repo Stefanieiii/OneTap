@@ -17,3 +17,14 @@ local.properties
 # Native build outputs
 .externalNativeBuild
 .cxx
+
+# Signing materials — never commit these
+*.jks
+*.keystore
+keystore.properties
+
+# Android Studio screenshot artifacts
+captures/
+
+# macOS
+.DS_Store

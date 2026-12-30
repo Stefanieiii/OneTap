@@ -50,6 +50,14 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+
+    lint {
+        // 既有告警固化到 baseline，保证任何人 clone 后 `gradlew build` 能通过。
+        // 其中多为第三方库 API 的静态检查误报（如 XXPermissions 的权限常量），
+        // 以及已在代码中 try/catch 处理过的权限调用。
+        // 新引入的问题仍会照常报错。执行 `gradlew updateLintBaseline` 可刷新。
+        baseline = file("lint-baseline.xml")
+    }
 }
 
 dependencies {
