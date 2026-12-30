@@ -1,4 +1,4 @@
-<resources>
+﻿<resources>
   <string name="app_name">"一键通</string>
 
   <!-- 主界面 -->
@@ -133,4 +133,10 @@
   <string name="no_system_launcher_found">未找到系统默认桌面</string>
 
   <string name="wx_make_call_service_helper">开启该服务后，可一键拨打微信视频、微信语音。</string>
+
+  <!-- 通话结束自动回桌面（2026-12-14 新增） -->
+  <string name="call_end_home_description">通话结束后自动回到桌面。开启后，打完电话不用自己找路回桌面。</string>
+  <string name="call_end_home_title">打完电话自动回桌面</string>
+  <string name="call_end_home_subtitle">通话结束自动回到桌面，不用自己找路</string>
+  <string name="call_end_home_need_accessibility">需要开启无障碍服务才能用</string>
 </resources>

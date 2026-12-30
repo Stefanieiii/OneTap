@@ -109,6 +109,11 @@ dependencies {
     // Coil (Image loading)
     implementation(libs.coil.compose)
 
+    // Media3 ExoPlayer（播放本地戏曲音视频）
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.ui)
+    implementation(libs.media3.common)
+
     // Reorderable (Drag and drop)
     implementation(libs.reorderable)
 

@@ -3,3 +3,17 @@
 
 # Ignore Gradle build output directory
 build
+
+# Local machine configuration (SDK path, JDK path)
+local.properties
+
+# Android Studio / IntelliJ files
+.idea
+*.iml
+
+# Kotlin compiler cache
+.kotlin
+
+# Native build outputs
+.externalNativeBuild
+.cxx

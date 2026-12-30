@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  通话结束自动回桌面 —— 无障碍服务配置
+
+  ============================================================
+  【为什么单独一个服务，不复用 SelectToSpeakService】
+  ============================================================
+
+  SelectToSpeakService 是给「微信自动拨打」用的：
+    - 需要读取节点树（canRetrieveWindowContent）
+    - 需要模拟手势（canPerformGestures）
+
+  这个服务是给「通话结束回桌面」用的：
+    - **不需要**读节点树
+    - **不需要**模拟手势
+    - 只需要监听窗口事件 + 查 AudioManager + 执行 GLOBAL_ACTION_HOME
+
+  权限越小越安全。用户看到「这个服务只要看窗口，不要操作」会更放心。
+
+  ============================================================
+  【为什么 packageNames 留空（监听所有应用）】
+  ============================================================
+
+  因为判断"通话结束"依赖 AudioManager.getMode()，
+  这个状态是**全局的**，不局限于微信。
+
+  而且需要监听"微信之外"的窗口变化，才能知道
+  "通话结束了、微信回到聊天页了"。
+
+  如果只监听微信，就收不到这些关键时刻的事件。
+
+  ⚠️ 代价：所有应用的窗口事件都会回调。
+      但 onAccessibilityEvent 里只做一次 AudioManager 读取
+      （内存操作，微秒级），开销极小。
+
+  ============================================================
+  【为什么只要 typeWindowStateChanged】
+  ============================================================
+
+  这是"窗口切换"事件，正是我们需要的采样时机：
+    - 通话开始 → 微信打开通话界面 → 窗口切换
+    - 通话结束 → 微信关闭通话界面 → 窗口切换
+
+  不需要 typeNotificationStateChanged 等其他事件。
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagDefault"
+    android:canPerformGestures="false"
+    android:canRetrieveWindowContent="false"
+    android:description="@string/call_end_home_description"
+    android:notificationTimeout="200"
+    android:settingsActivity="tech.huangsh.onetap.ui.activity.SettingsActivity" />

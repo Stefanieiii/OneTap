@@ -7,7 +7,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import tech.huangsh.onetap.data.model.Contact
 import tech.huangsh.onetap.data.repository.ContactRepository
+import tech.huangsh.onetap.utils.VoiceAssistant
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
@@ -16,8 +18,13 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ContactViewModel @Inject constructor(
-    private val contactRepository: ContactRepository
+    private val contactRepository: ContactRepository,
+    private val voiceAssistant: VoiceAssistant
 ) : ViewModel() {
+
+    companion object {
+        private const val TAG = "ContactVM"
+    }
 
     // 联系人列表
     val contacts = contactRepository.allContacts
@@ -117,6 +124,84 @@ class ContactViewModel @Inject constructor(
     fun loadSystemContacts() {
         viewModelScope.launch {
             _systemContacts.value = contactRepository.getSystemContacts()
+        }
+    }
+
+    // ============================================================
+    // 通话（视频 / 普通电话）
+    // ============================================================
+
+    /**
+     * 发起微信视频通话。
+     */
+    fun startWeChatVideoCall(wechatNickname: String?) {
+        contactRepository.startWeChatVideoCall(wechatNickname)
+    }
+
+    /**
+     * 发起微信语音通话（暂未在 UI 暴露，保留能力）。
+     */
+    fun startWeChatVoiceCall(wechatNickname: String?) {
+        contactRepository.startWeChatVoiceCall(wechatNickname)
+    }
+
+    // ============================================================
+    // 播报（点喇叭时调用）
+    // ============================================================
+
+    /**
+     * 播报联系人信息。
+     *
+     * 播报文案设计（适老化）：
+     *   - 只念名字 + 一句话说明能干什么
+     *   - 不念电话号码（老人记不住，也不需要）
+     *   - 用"视频"/"打电话"这种她熟悉的词
+     *
+     * 例：
+     *   视频列表："大姐。点一下就能视频。"
+     *   电话列表："大姐。点一下就能打电话。"
+     *
+     * @param contact 联系人
+     * @param isVideo true=视频列表，false=电话列表
+     */
+    fun speakContactInfo(contact: Contact, isVideo: Boolean) {
+        val action = if (isVideo) "视频" else "打电话"
+        val text = "${contact.name}。点一下就能$action。"
+
+        viewModelScope.launch {
+            // TTS 初始化是异步的，等它就绪（最多 3 秒）
+            var waited = 0
+            while (!voiceAssistant.isReady() && waited < 3000) {
+                delay(100)
+                waited += 100
+            }
+            if (voiceAssistant.isReady()) {
+                voiceAssistant.speak(text)
+            } else {
+                android.util.Log.w(TAG, "TTS 未就绪，无法播报")
+            }
+        }
+    }
+
+    /**
+     * 播报主页「打视频电话」/「打电话」卡片（点喇叭时调用）。
+     */
+    fun speakCallCardInfo(isVideo: Boolean) {
+        val text = if (isVideo) {
+            "打视频电话。点一下这里，就能看到人。"
+        } else {
+            "打电话。点一下这里，就能听到声音。"
+        }
+
+        viewModelScope.launch {
+            var waited = 0
+            while (!voiceAssistant.isReady() && waited < 3000) {
+                delay(100)
+                waited += 100
+            }
+            if (voiceAssistant.isReady()) {
+                voiceAssistant.speak(text)
+            }
         }
     }
 }

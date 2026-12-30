@@ -22,27 +22,20 @@ import javax.inject.Inject
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val voiceAssistant: VoiceAssistant
 ) : ViewModel() {
     
     val settings = settingsRepository.settings
     
-    private val _voiceAssistant = MutableStateFlow<VoiceAssistant?>(null)
-    val voiceAssistant: StateFlow<VoiceAssistant?> = _voiceAssistant
-    
     private val _isLauncherMode = MutableStateFlow(false)
     val isLauncherMode: StateFlow<Boolean> = _isLauncherMode
-    
-    private val _floatingBallEnabled = MutableStateFlow(false)
-    val floatingBallEnabled: StateFlow<Boolean> = _floatingBallEnabled
-    
+
     private val _isDefaultLauncher = MutableStateFlow(false)
     val isDefaultLauncher: StateFlow<Boolean> = _isDefaultLauncher
-    
+
     init {
         checkLauncherMode()
-        loadFloatingBallSetting()
-        initializeVoiceAssistant()
         checkDefaultLauncherStatus()
     }
     
@@ -65,23 +58,6 @@ class SettingsViewModel @Inject constructor(
             _isDefaultLauncher.value = isDefault
             settingsRepository.updateIsDefaultLauncher(isDefault)
         }
-    }
-    
-    /**
-     * 加载悬浮球设置
-     */
-    private fun loadFloatingBallSetting() {
-        viewModelScope.launch {
-            val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
-            _floatingBallEnabled.value = prefs.getBoolean("floating_ball_enabled", false)
-        }
-    }
-    
-    /**
-     * 初始化语音助手
-     */
-    private fun initializeVoiceAssistant() {
-        _voiceAssistant.value = VoiceAssistant(context)
     }
     
     /**
@@ -161,9 +137,7 @@ class SettingsViewModel @Inject constructor(
      * 测试语音
      */
     fun testVoice() {
-        voiceAssistant.value?.let { assistant ->
-            assistant.speak("您好，我是一键通，很高兴为您服务！")
-        }
+        voiceAssistant.speak("您好，我是一键通，很高兴为您服务！")
     }
     
     /**
@@ -219,6 +193,102 @@ class SettingsViewModel @Inject constructor(
             settingsRepository.updateLauncherExitConfirmation(needConfirmation)
         }
     }
+
+    // ===== 卡片播报（给不识字的长辈用）=====
+
+    fun updateAnnounceOnTap(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.updateAnnounceOnTap(enabled)
+        }
+    }
+
+    // ===== 整点报时（2026-12-14 新增）=====
+
+    fun updateHourlyChimeEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.updateHourlyChimeEnabled(enabled)
+
+            // ============================================================
+            // 🔴 2026-12-16 修改：关掉时**真的取消闹钟**，不再空跑
+            // ============================================================
+            //
+            // 【以前的做法】
+            //
+            // 不管开还是关，都调 scheduleHourlyChime() 把闹钟重新注册一遍。
+            // 理由写在旧注释里："保持闹钟一直在，让 Service 每次读设置判断，
+            // 逻辑更简单。"
+            //
+            // 这个理由本身成立，但代价是：
+            //   用户关掉后，闹钟**依然每小时触发一次** →
+            //   系统拉起 HourlyChimeService → 读设置 → 发现关闭 → 跳过
+            //   → 每小时白跑 ≈ 80ms
+            //
+            // 纯浪费。用户明确说"关了"，那就该真的关掉。
+            //
+            // 【现在的做法】
+            //
+            // 开 → 注册闹钟
+            // 关 → 取消闹钟（系统压根不会唤醒 Service）
+            //
+            // ⚠️ 配套改动：OneTapApp.onCreate 也必须按设置判断，
+            //    否则用户关掉后一重启 App，闹钟又被注册回来了。
+            //    两边都用 AlarmScheduler.syncHourlyChime() 保持一致。
+            tech.huangsh.onetap.utils.AlarmScheduler.syncHourlyChime(context, enabled)
+
+            android.util.Log.i(
+                "SettingsViewModel",
+                "整点报时开关 → $enabled，闹钟已${if (enabled) "注册" else "取消"}"
+            )
+        }
+    }
+
+    // ===== 通话结束回桌面（2026-12-14 新增）=====
+
+    /**
+     * 更新"通话结束回桌面"开关。
+     *
+     * ⚠️ 这个开关只是**记录意愿**，真正生效还需要用户在系统设置里
+     *    开启无障碍服务。UI 层会提示这一点。
+     */
+    fun updateCallEndHomeEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.updateCallEndHomeEnabled(enabled)
+        }
+    }
+
+    /**
+     * 检查无障碍服务是否已开启（供 UI 提示用）。
+     */
+    fun isCallEndHomeServiceEnabled(): Boolean {
+        return tech.huangsh.onetap.service.CallEndHomeService.isEnabled(context)
+    }
+
+    /**
+     * 打开系统无障碍设置页。
+     */
+    fun openAccessibilitySettings() {
+        tech.huangsh.onetap.service.CallEndHomeService.openAccessibilitySettings(context)
+    }
+
+    fun updateChimeHours(startHour: Int, endHour: Int) {
+        viewModelScope.launch {
+            settingsRepository.updateChimeHours(startHour, endHour)
+            // 时间段变了，闹钟本身不用重注册（每小时都会触发），
+            // Service 下次触发时会读到新设置
+        }
+    }
+
+    fun updateAnnounceDelayMs(delayMs: Int) {
+        viewModelScope.launch {
+            settingsRepository.updateAnnounceDelayMs(delayMs)
+        }
+    }
+
+    fun updateAnnounceOnLongPress(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.updateAnnounceOnLongPress(enabled)
+        }
+    }
     
     /**
      * 刷新默认启动器状态
@@ -232,12 +302,12 @@ class SettingsViewModel @Inject constructor(
      */
     suspend fun speakElement(elementName: String) {
         if (settings.first().voiceFeedbackEnabled) {
-            voiceAssistant.value?.speak(elementName)
+            voiceAssistant.speak(elementName)
         }
     }
-    
+
     override fun onCleared() {
         super.onCleared()
-        voiceAssistant.value?.shutdown()
+        // VoiceAssistant 已改为单例，生命周期由 Hilt 管理，此处不再 shutdown
     }
 }

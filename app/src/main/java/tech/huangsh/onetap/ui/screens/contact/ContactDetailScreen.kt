@@ -17,6 +17,10 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,9 +56,30 @@ fun ContactDetailScreen(
     var phone by remember { mutableStateOf(contact?.phone ?: "") }
     var wechatNickname by remember { mutableStateOf(contact?.wechatNickname ?: "") }
     var hasVideoCall by remember { mutableStateOf(contact?.hasVideoCall ?: false) }
-    var hasVoiceCall by remember { mutableStateOf(contact?.hasVoiceCall ?: false) }
+    // ⚠️ hasVoiceCall 不再由 UI 控制（2026-12-14）
+    //    主页没有"微信语音"入口，勾了也没用，所以这里不暴露给用户。
+    //    保存时保留原值，避免把老数据清掉。
     var hasPhoneCall by remember { mutableStateOf(contact?.hasPhoneCall ?: false) }
     var avatarUri by remember { mutableStateOf(contact?.avatarUri) }
+
+    // ============================================================
+    // 保存校验（2026-12-14 新增）
+    // ============================================================
+    //
+    // 校验规则：
+    //   1. 名字不能空
+    //   2. 至少勾一个入口（打视频电话 / 打电话）
+    //   3. 勾了「打视频电话」→ 必须填微信昵称
+    //   4. 勾了「打电话」    → 必须填手机号
+    //
+    // 为什么要有 3 和 4：
+    //   没有微信昵称就没法发起视频通话，没有手机号就没法拨号。
+    //   允许保存的话，奶奶在列表里点下去毫无反应，她会以为"坏了"。
+    //   宁可在编辑时拦住，也不要让她在使用时遇到哑火的按钮。
+    val canSave = name.isNotBlank() &&
+            (hasVideoCall || hasPhoneCall) &&
+            (!hasVideoCall || wechatNickname.isNotBlank()) &&
+            (!hasPhoneCall || phone.isNotBlank())
     
     // 当contact对象更新时，更新avatarUri状态
     LaunchedEffect(contact?.avatarUri) {
@@ -62,6 +87,9 @@ fun ContactDetailScreen(
     }
 
     val context = LocalContext.current
+
+    // 协程作用域：用于拍照后的图片方向修正（IO 线程做，避免卡界面）
+    val scope = rememberCoroutineScope()
     
     // 头像选择底部弹出框状态
     var showAvatarPickerBottomSheet by remember { mutableStateOf(false) }
@@ -87,11 +115,49 @@ fun ContactDetailScreen(
         contract = ActivityResultContracts.TakePicture()
     ) { success: Boolean ->
         if (success && tempCameraUri != null) {
-            // 相机拍照成功，使用临时URI
-            avatarUri = tempCameraUri.toString()
-            Log.d("ContactDetailScreen", "Camera photo taken: $tempCameraUri")
-            // 通知Activity处理图片复制
-            onImageSelected(tempCameraUri!!)
+            // ============================================================
+            // 🔴 拍照后必须修正旋转方向（2026-12-14 修复的 bug）
+            // ============================================================
+            //
+            // 【现象】拍完照设置头像，存进去是顺时针转 90° 的（人脸躺着）
+            //
+            // 【根因】手机相机传感器方向固定，拍出来的像素数据永远是"横着"的。
+            //        相机会在文件里写一个 EXIF Orientation 标记，
+            //        告诉看图软件"要转 90° 再显示"。
+            //        相册 App 会读这个标记自动转，所以你看是正的；
+            //        但我们直接 decodeFile 显示原始像素，就躺着了。
+            //
+            // 【解决】拍照成功后立刻读 EXIF、按标记旋转、覆盖原文件。
+            //        这样后续所有读取都是正的，不用每次都转。
+            //
+            // 【类比】就像示波器数据里带了个"探头衰减倍数"标记，
+            //        显示时要乘上去才是真实电压。少了这步，波形幅度就是错的。
+            val uri = tempCameraUri!!
+            Log.d("ContactDetailScreen", "Camera photo taken: $uri")
+
+            // 在 IO 线程做旋转（读文件 + 解码 + 重编码，几百毫秒）
+            scope.launch {
+                try {
+                    // content:// → 临时文件 → 修正方向
+                    val fixedPath = withContext(Dispatchers.IO) {
+                        tech.huangsh.onetap.utils.ImageOrientationFixer.fixUri(context, uri)
+                    }
+
+                    if (fixedPath != null) {
+                        // 用修正后的文件路径替换原来的 URI
+                        avatarUri = "file://$fixedPath"
+                        onImageSelected(Uri.parse("file://$fixedPath"))
+                    } else {
+                        // 修正失败就退回原图（至少能显示，只是可能是歪的）
+                        avatarUri = uri.toString()
+                        onImageSelected(uri)
+                    }
+                } catch (e: Exception) {
+                    Log.e("ContactDetailScreen", "修正图片方向失败", e)
+                    avatarUri = uri.toString()
+                    onImageSelected(uri)
+                }
+            }
         }
     }
     
@@ -255,85 +321,79 @@ fun ContactDetailScreen(
                     )
                 }
 
-                // 快捷拨号方式
+                // ============================================================
+                // 这个人出现在哪些卡片里？
+                // ============================================================
+                //
+                // 【2026-12-14 改造说明】
+                //
+                // 原来这里是三个并列复选框：「微信视频 / 微信语音 / 电话拨打」。
+                //
+                // 问题：
+                //   1. 主页拆成「打视频电话」「打电话」两张独立卡片后，
+                //      「微信语音」**没有任何出口** —— 勾了也找不到人
+                //   2. 三个复选框是"这个联系人支持哪些方式"，
+                //      但新设计是"这个人出现在哪个列表"，语义对不上
+                //
+                // 现在改成：复选框直接对应主页卡片，一一对应。
+                //   ☑ 打视频电话 → 出现在「打视频电话」列表
+                //   ☑ 打电话     → 出现在「打电话」列表
+                //   两个都勾 → 两个列表里都有她（这是允许的）
+                //
+                // hasVoiceCall 字段保留在数据库里不删（避免数据迁移），
+                // 只是 UI 不再暴露。以后想加语音入口，这里加回来即可。
                 if (isEditMode || contact == null) {
                     item {
-                        Column(
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
                             Text(
-                                text = stringResource(R.string.contact_methods),
+                                text = "这个人出现在哪些卡片里？",
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.Bold
                             )
-                            
+
+                            Spacer(modifier = Modifier.height(4.dp))
+
+                            Text(
+                                text = "两个都勾 = 两个列表里都有她",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+
                             Spacer(modifier = Modifier.height(12.dp))
-                            
-                            // 使用紧凑的行布局来显示三个选项
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                // 微信视频
-                                Row(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clickable(enabled = isEditMode || contact == null) {
-                                            hasVideoCall = !hasVideoCall
-                                        },
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Checkbox(
-                                        checked = hasVideoCall,
-                                        onCheckedChange = { hasVideoCall = it },
-                                        enabled = isEditMode || contact == null
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.wechat_video),
-                                        style = MaterialTheme.typography.bodySmall
-                                    )
-                                }
-                                
-                                // 微信语音
-                                Row(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clickable(enabled = isEditMode || contact == null) {
-                                            hasVoiceCall = !hasVoiceCall
-                                        },
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Checkbox(
-                                        checked = hasVoiceCall,
-                                        onCheckedChange = { hasVoiceCall = it },
-                                        enabled = isEditMode || contact == null
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.wechat_voice),
-                                        style = MaterialTheme.typography.bodySmall
-                                    )
-                                }
-                                
-                                // 电话拨打
-                                Row(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clickable(enabled = isEditMode || contact == null) {
-                                            hasPhoneCall = !hasPhoneCall
-                                        },
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Checkbox(
-                                        checked = hasPhoneCall,
-                                        onCheckedChange = { hasPhoneCall = it },
-                                        enabled = isEditMode || contact == null
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.phone_call),
-                                        style = MaterialTheme.typography.bodySmall
-                                    )
-                                }
+
+                            // ===== 打视频电话 =====
+                            CallOptionRow(
+                                checked = hasVideoCall,
+                                onCheckedChange = { hasVideoCall = it },
+                                title = "打视频电话",
+                                subtitle = "点一下就能见到人（微信视频）",
+                                warning = if (hasVideoCall && wechatNickname.isBlank()) {
+                                    "请先填上面的「微信昵称」"
+                                } else null
+                            )
+
+                            Spacer(modifier = Modifier.height(10.dp))
+
+                            // ===== 打电话 =====
+                            CallOptionRow(
+                                checked = hasPhoneCall,
+                                onCheckedChange = { hasPhoneCall = it },
+                                title = "打电话",
+                                subtitle = "点一下就能听到声音（普通电话）",
+                                warning = if (hasPhoneCall && phone.isBlank()) {
+                                    "请先填上面的「手机号」"
+                                } else null
+                            )
+
+                            // ===== 提示：一个都没勾 =====
+                            if (!hasVideoCall && !hasPhoneCall) {
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Text(
+                                    text = "⚠️ 至少要勾一个，否则主页上找不到这个人",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.error
+                                )
                             }
                         }
                     }
@@ -355,7 +415,7 @@ fun ContactDetailScreen(
 
                             Button(
                                 onClick = {
-                                    if (name.isNotBlank() && (hasVideoCall || hasVoiceCall || hasPhoneCall)) {
+                                    if (canSave) {
                                         val newContact = Contact(
                                             id = contact?.id ?: 0,
                                             name = name,
@@ -363,7 +423,9 @@ fun ContactDetailScreen(
                                             wechatNickname = wechatNickname.ifBlank { null },
                                             avatarUri = avatarUri,
                                             hasVideoCall = hasVideoCall,
-                                            hasVoiceCall = hasVoiceCall,
+                                            // ⚠️ hasVoiceCall 保留原值，UI 不再暴露
+                                            //    （主页没有语音入口，勾了也没用）
+                                            hasVoiceCall = contact?.hasVoiceCall ?: false,
                                             hasPhoneCall = hasPhoneCall,
                                             order = contact?.order ?: 0
                                         )
@@ -371,7 +433,7 @@ fun ContactDetailScreen(
                                     }
                                 },
                                 modifier = Modifier.weight(1f),
-                                enabled = name.isNotBlank() && (hasVideoCall || hasVoiceCall || hasPhoneCall)
+                                enabled = canSave
                             ) {
                                 Text(stringResource(R.string.save))
                             }
@@ -503,6 +565,71 @@ fun AvatarPickerBottomSheet(
             }
             
             Spacer(modifier = Modifier.height(30.dp))
+        }
+    }
+}
+
+/**
+ * 单个通话方式选项（复选框 + 标题 + 副标题 + 缺数据警告）。
+ *
+ * ============ 为什么做成整行可点 ============
+ *
+ * 老人手指粗，单独点一个 20dp 的复选框很难对准。
+ * 整行可点后，只要点到这一行的任何地方都能切换，容错率高得多。
+ *
+ * ============ 警告提示的作用 ============
+ *
+ * 勾了「打视频电话」但微信昵称是空的 → 立刻在这一行下面提示
+ * "请先填上面的「微信昵称」"，不用等她点保存才发现保存不了。
+ *
+ * 这是"就地反馈"原则：错误在哪出现，就在哪提示。
+ */
+@Composable
+private fun CallOptionRow(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    title: String,
+    subtitle: String,
+    warning: String? = null
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onCheckedChange(!checked) }
+                .padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Checkbox(
+                checked = checked,
+                onCheckedChange = onCheckedChange
+            )
+
+            Spacer(modifier = Modifier.width(4.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        // 缺数据警告
+        if (warning != null) {
+            Text(
+                text = "⚠️ $warning",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(start = 48.dp, bottom = 4.dp)
+            )
         }
     }
 }

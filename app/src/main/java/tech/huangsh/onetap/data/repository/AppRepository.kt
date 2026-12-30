@@ -138,15 +138,82 @@ class AppRepository(
 
     /**
      * 启动应用
+     *
+     * ============================================================
+     * 【2026-12-16：抖音加 CLEAR_TASK，让它回到推荐页】
+     * ============================================================
+     *
+     * 用户报障：
+     *   「假如我的奶奶在看抖音时不小心点到了别处，
+     *     她点息屏键再打开，进入抖音后能自动回到推荐页码」
+     *
+     * 【根因】
+     *
+     * 抖音极速版的所有 tab（首页/朋友/消息/我）
+     * 都在**同一个 Activity 内部**切换，任务栈永远 sz=1：
+     *
+     *   TaskRecord #196  sz=1
+     *     Hist #0: SplashActivity  (realActivity = main.MainActivity)
+     *
+     * 所以普通的 am start 只会：
+     *   Warning: Activity not started, its current task has been brought to the front
+     * 只把任务带到前台，tab 状态（进程内存）原样保留。
+     *
+     * 【试过但无效的】
+     *
+     *   snssdk0://feed / snssdk0://main / snssdk1128://feed
+     *   → 抖音极速版声明的 scheme 全是支付/登录回调，
+     *     没有一个是导航用的（详见 E+24 记录）
+     *
+     * 【CLEAR_TASK 为什么有效】
+     *
+     * FLAG_ACTIVITY_CLEAR_TASK 会先清空目标任务栈，再重建 Activity。
+     * 抖音的 Activity 被重建 → 内部 tab 状态归零 → 回到推荐页。
+     *
+     * 实测（adb 模拟同样的 flag）：
+     *   在「我」页面执行带 --activity-clear-task 的启动
+     *   → 抖音回到推荐页 ✅
+     *   → 进程 PID 不变（19842），是热启动，很快 ✅
+     *
+     * 比"杀进程"好得多：杀进程要冷启动 4~6 秒，
+     * CLEAR_TASK 只是重建 Activity，秒开。
+     *
+     * 【为什么只对抖音加，不给所有 App 加】
+     *
+     * 微信如果被 CLEAR_TASK，会从聊天窗口跳回会话列表，
+     * 正在输入的内容可能丢失。抖音没有这种负担
+     * （奶奶就是刷视频，没有"没保存的状态"）。
+     *
+     * 所以用 packageName 判断，精准打击。
      */
     fun launchApp(packageName: String): Intent? {
         return try {
             packageManager.getLaunchIntentForPackage(packageName)?.apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK
+
+                // 抖音（主版/极速版/旧版）额外加 CLEAR_TASK，
+                // 保证每次从桌面进去都是推荐页，不会停在「我」页面
+                if (isDouyinPackage(packageName)) {
+                    flags = flags or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                }
             }
         } catch (e: Exception) {
             null
         }
+    }
+
+    /**
+     * 是否是抖音（任一版本）。
+     *
+     * 三个包名都要覆盖：
+     *   - com.ss.android.ugc.aweme.lite   抖音极速版（新版，本机在用的）
+     *   - com.ss.android.ugc.aweme        抖音正式版
+     *   - com.ss.android.article.video    抖音极速版（旧版包名）
+     */
+    private fun isDouyinPackage(packageName: String): Boolean {
+        return packageName == "com.ss.android.ugc.aweme.lite" ||
+                packageName == "com.ss.android.ugc.aweme" ||
+                packageName == "com.ss.android.article.video"
     }
 
     /**
@@ -343,7 +410,10 @@ class AppRepository(
         val defaultApps = listOf(
             // 通讯类
             "com.tencent.mm",                // 微信
-            "com.ss.android.ugc.aweme"      // 抖音
+            // 短视频类（主版 + 极速版都算；低配机优先用极速版）
+            "com.ss.android.ugc.aweme",      // 抖音主版
+            "com.ss.android.ugc.aweme.lite", // 抖音极速版（新版包名）
+            "com.ss.android.article.video"   // 抖音极速版（旧版包名）
         )
         return defaultApps.contains(packageName)
     }

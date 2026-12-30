@@ -34,38 +34,70 @@ class WeatherService @Inject constructor(
         
         retrofit.create(OpenMeteoApiService::class.java)
     }
+
+    /** IP 定位服务（独立 baseUrl，不需要权限） */
+    private val ipLocationApiService: IpLocationApiService by lazy {
+        val retrofit = Retrofit.Builder()
+            .baseUrl("https://ipwho.is/")
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+
+        retrofit.create(IpLocationApiService::class.java)
+    }
     
     /**
      * 获取天气信息
+     *
+     * 定位策略（依次尝试）：
+     *   1. GPS / 网络定位（需要定位权限）
+     *   2. IP 粗略定位（不需要权限，够用）
+     *   3. 都失败 → 北京兜底（并在日志里明确说明）
      */
     suspend fun getWeatherInfo(): WeatherInfo {
         return try {
-            // 获取位置信息
+            // ① 先试 GPS
             val location = getLocation()
-            val city = getLocationCity() ?: "北京"
-            
             if (location != null) {
-                // 使用 Open-Meteo API 获取真实天气数据
+                val city = getLocationCity() ?: "本地"
                 val response = openMeteoApiService.getCurrentWeather(
                     latitude = location.latitude,
                     longitude = location.longitude,
                     timezone = "Asia/Shanghai"
                 )
-                
-                OpenMeteoWeatherMapper.mapToWeatherInfo(response, city)
-            } else {
-                // 无法获取位置时，使用默认位置（北京）
-                val defaultResponse = openMeteoApiService.getCurrentWeather(
-                    latitude = 39.9042,
-                    longitude = 116.4074,
+                return OpenMeteoWeatherMapper.mapToWeatherInfo(response, city)
+            }
+
+            // ② GPS 拿不到（常见：没授定位权限），改用 IP 定位
+            Log.i("WeatherService", "GPS 定位不可用，尝试 IP 定位")
+            val ipLoc = try {
+                ipLocationApiService.getLocationByIp()
+            } catch (e: Exception) {
+                Log.e("WeatherService", "IP 定位失败", e)
+                null
+            }
+
+            if (ipLoc?.latitude != null && ipLoc.longitude != null) {
+                val response = openMeteoApiService.getCurrentWeather(
+                    latitude = ipLoc.latitude,
+                    longitude = ipLoc.longitude,
                     timezone = "Asia/Shanghai"
                 )
-                
-                OpenMeteoWeatherMapper.mapToWeatherInfo(defaultResponse, "北京")
+                val cityName = ipLoc.city ?: ipLoc.region ?: "本地"
+                Log.i("WeatherService", "IP 定位成功：$cityName (${ipLoc.latitude}, ${ipLoc.longitude})")
+                return OpenMeteoWeatherMapper.mapToWeatherInfo(response, cityName)
             }
+            // ③ 都失败，北京兜底
+            Log.w("WeatherService", "所有定位方式均失败，回退北京")
+            val defaultResponse = openMeteoApiService.getCurrentWeather(
+                latitude = 39.9042,
+                longitude = 116.4074,
+                timezone = "Asia/Shanghai"
+            )
+            OpenMeteoWeatherMapper.mapToWeatherInfo(defaultResponse, "北京")
         } catch (e: Exception) {
             Log.e("WeatherService", "获取天气数据失败", e)
-            // API 调用失败时返回默认值
+            // API 调用失败时返回占位数据，并标记 isValid=false
+            // 界面据此显示"暂无"，而不是编一个假温度误导用户
             WeatherInfo(
                 temperature = 25,
                 weather = "晴",
@@ -73,7 +105,8 @@ class WeatherService @Inject constructor(
                 humidity = 50,
                 windSpeed = 3.0f,
                 city = "北京",
-                updateTime = System.currentTimeMillis()
+                updateTime = System.currentTimeMillis(),
+                isValid = false
             )
         }
     }

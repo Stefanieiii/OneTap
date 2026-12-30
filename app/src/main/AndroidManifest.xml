@@ -25,6 +25,9 @@
   <!-- 开机启动权限 -->
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+  <!-- 开屏回主界面（2026-12-14）：把桌面任务移到最前，比 startActivity 快 -->
+  <uses-permission android:name="android.permission.REORDER_TASKS" />
+
   <!-- 位置权限（用于天气） -->
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -35,6 +38,21 @@
 
   <!-- 震动权限 -->
   <uses-permission android:name="android.permission.VIBRATE" />
+    <!--
+        🔴 2026-12-16 新增：修改音频设置（调音量）
+
+        【为什么需要】
+
+        抖音等短视频 App 会主动把媒体音量压到很低（实测 index=2/15）。
+        奶奶看完抖音回桌面点喇叭 → 什么都听不见 → 以为坏了。
+
+        播报前用 AudioManager 把媒体音量提到至少 8。
+
+        【为什么不用运行时申请】
+
+        这是 normal 级权限，安装时自动授予，用户不会看到弹窗。
+    -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
   <!-- 忽略电池优化 -->
   <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
@@ -44,6 +62,9 @@
 
   <!-- 通知权限（Android 13+） -->
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+
+  <!-- 前台服务权限（Android 9+，保活桌面进程用） -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
   <!-- 应用列表权限 -->
   <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
@@ -69,7 +90,7 @@
             android:name=".ui.activity.MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
-            android:screenOrientation="user"
+            android:screenOrientation="portrait"
             android:stateNotNeeded="true"
             android:clearTaskOnLaunch="true"
             android:theme="@style/Theme.OneTap" tools:ignore="DiscouragedApi">
@@ -87,35 +108,59 @@
     <activity
             android:name=".ui.activity.SettingsActivity"
             android:exported="false"
-            android:screenOrientation="user"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.OneTap" tools:ignore="DiscouragedApi"/>
+
+    <!-- 戏曲界面（列表 + 播放器） -->
+    <activity
+            android:name=".ui.activity.OperaActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@style/Theme.OneTap" tools:ignore="DiscouragedApi"/>
+
+    <!-- 打视频电话（微信视频通话联系人列表） -->
+    <activity
+            android:name=".ui.activity.VideoCallActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@style/Theme.OneTap" tools:ignore="DiscouragedApi"/>
+
+    <!-- 打电话（普通电话联系人列表） -->
+    <activity
+            android:name=".ui.activity.PhoneCallActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|keyboardHidden"
             android:theme="@style/Theme.OneTap" tools:ignore="DiscouragedApi"/>
 
     <!-- 联系人管理Activity -->
     <activity
             android:name=".ui.activity.ContactManagementActivity"
             android:exported="false"
-            android:screenOrientation="user"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.OneTap" tools:ignore="DiscouragedApi"/>
 
     <!-- 联系人详情Activity -->
     <activity
             android:name=".ui.activity.ContactDetailActivity"
             android:exported="false"
-            android:screenOrientation="user"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.OneTap" tools:ignore="DiscouragedApi"/>
 
     <!-- 应用管理Activity -->
     <activity
             android:name=".ui.activity.AppManagementActivity"
             android:exported="false"
-            android:screenOrientation="user"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.OneTap" tools:ignore="DiscouragedApi"/>
 
     <!-- 显示设置Activity -->
     <activity
             android:name=".ui.activity.DisplaySettingsActivity"
             android:exported="false"
-            android:screenOrientation="user"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.OneTap" tools:ignore="DiscouragedApi"/>
 
     <!-- 桌面选择器Activity -->
@@ -144,6 +189,62 @@
       </intent-filter>
       <meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibility_service_wechat" />
     </service>
+
+    <!-- 通话结束自动回桌面（2026-12-14 新增）
+         ⚠️ 只申请最小能力：不读节点树、不模拟手势，
+             只监听窗口变化 + 执行 GLOBAL_ACTION_HOME -->
+    <service
+            android:name=".service.CallEndHomeService"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="true"
+            android:label="@string/call_end_home_title">
+      <intent-filter>
+        <action android:name="android.accessibilityservice.AccessibilityService" />
+      </intent-filter>
+      <meta-data
+              android:name="android.accessibilityservice"
+              android:resource="@xml/accessibility_service_call_end" />
+    </service>
+
+    <!-- 定点播报服务（H3：到点自动播报时间天气） -->
+    <service
+            android:name=".service.TimeWeatherSpeakService"
+            android:exported="false" />
+
+    <!-- 整点报时服务（2026-12-14：每小时整点播报"现在几点了"） -->
+    <service
+            android:name=".service.HourlyChimeService"
+            android:exported="false" />
+
+    <!-- 常驻保活服务：让桌面进程不被回收，避免每次按 Home 都要 3.6 秒冷启动 -->
+    <service
+            android:name=".service.KeepAliveService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+      <property
+              android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+              android:value="home_launcher_keepalive" />
+    </service>
+
+    <!-- 悬浮「回家」按钮：抖音会吃掉 Home 键，这个按钮绕过它 -->
+    <service
+            android:name=".service.FloatingHomeService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+      <property
+              android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+              android:value="floating_home_button" />
+    </service>
+
+    <!-- 开机广播：重启后重新注册定时播报 -->
+    <receiver
+            android:name=".service.BootReceiver"
+            android:exported="true"
+            android:enabled="true">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+      </intent-filter>
+    </receiver>
   </application>
 
 </manifest>

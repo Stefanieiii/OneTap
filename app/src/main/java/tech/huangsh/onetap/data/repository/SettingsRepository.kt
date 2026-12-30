@@ -42,6 +42,19 @@ class SettingsRepository(private val context: Context) {
         val IS_DEFAULT_LAUNCHER = booleanPreferencesKey("is_default_launcher")
         val SHOW_EXIT_LAUNCHER = booleanPreferencesKey("show_exit_launcher")
         val LAUNCHER_EXIT_CONFIRMATION = booleanPreferencesKey("launcher_exit_confirmation")
+
+        // 卡片播报（给不识字的长辈用）
+        val ANNOUNCE_ON_TAP = booleanPreferencesKey("announce_on_tap")
+        val ANNOUNCE_DELAY_MS = intPreferencesKey("announce_delay_ms")
+        val ANNOUNCE_ON_LONG_PRESS = booleanPreferencesKey("announce_on_long_press")
+
+    // ===== 整点报时（2026-12-14 新增）=====
+    val HOURLY_CHIME_ENABLED = booleanPreferencesKey("hourly_chime_enabled")
+    val CHIME_START_HOUR = intPreferencesKey("chime_start_hour")
+    val CHIME_END_HOUR = intPreferencesKey("chime_end_hour")
+
+    // ===== 通话结束回桌面（2026-12-14 新增）=====
+    val CALL_END_HOME_ENABLED = booleanPreferencesKey("call_end_home_enabled")
     }
 
     // 语音设置
@@ -62,6 +75,47 @@ class SettingsRepository(private val context: Context) {
 
     // 系统设置
     val launcherMode: Flow<Boolean> = dataStore.data.map { it[LAUNCHER_MODE] ?: true }
+
+    /**
+     * 悬浮「回家」按钮开关。
+     *
+     * ============================================================
+     * ⚠️ 2026-12-16 说明：**当前没有任何界面在用这个开关**
+     * ============================================================
+     *
+     * 【为什么留着】
+     *
+     * 悬浮按钮目前是**全自动**的，不需要用户拨开关：
+     *   - 进抖音 → 自动显示（抖音吃掉 Home 键，需要它救命）
+     *   - 回到桌面 → 自动隐藏
+     *   - 进戏曲页 → 自动隐藏（避免挡住喇叭）
+     * 逻辑见 `FloatingHomeService` + `ForegroundAppDetector`。
+     *
+     * 所以设置页里没有对应 UI，这个字段是**历史遗留**。
+     * 之所以没删：将来如果家属想"彻底关掉悬浮按钮"，
+     * 加个开关直接用这里就行，数据层是完整的。
+     *
+     * ============================================================
+     * 🔴 踩坑警告：DataStore("settings") ≠ SharedPreferences("settings")
+     * ============================================================
+     *
+     * 这个值存在 **DataStore**（文件 `files/datastore/settings.preferences_pb`）。
+     *
+     * 而 `shared_prefs/settings.xml` 是**另一个完全不同的东西** ——
+     * 只是名字碰巧也叫 "settings"。
+     *
+     * 曾经 `SettingsViewModel.loadFloatingBallSetting()` 就踩了这个坑：
+     *
+     *     context.getSharedPreferences("settings", MODE_PRIVATE)
+     *         .getBoolean("floating_ball_enabled", false)   // ← 读错介质！
+     *
+     * 那个 XML 全项目没人写，所以永远返回默认 `false`。
+     * 幸好当时没有任何界面消费它，否则会出现
+     * "悬浮球开关永远显示关闭、点了也打不开"。
+     *
+     * 那段错误代码已于 2026-12-16 删除。
+     * **要读这个值，请走 DataStore，不要用 getSharedPreferences("settings")。**
+     */
     val floatingBallEnabled: Flow<Boolean> = dataStore.data.map { it[FLOATING_BALL_ENABLED] ?: true }
     val autoStartEnabled: Flow<Boolean> = dataStore.data.map { it[AUTO_START_ENABLED] ?: true }
     val password: Flow<String> = dataStore.data.map { it[PASSWORD] ?: "123456" }
@@ -86,7 +140,14 @@ class SettingsRepository(private val context: Context) {
             password = preferences[PASSWORD] ?: "123456",
             isDefaultLauncher = preferences[IS_DEFAULT_LAUNCHER] ?: false,
             showExitLauncher = preferences[SHOW_EXIT_LAUNCHER] ?: true,
-            launcherExitConfirmation = preferences[LAUNCHER_EXIT_CONFIRMATION] ?: true
+            launcherExitConfirmation = preferences[LAUNCHER_EXIT_CONFIRMATION] ?: true,
+            announceOnTap = preferences[ANNOUNCE_ON_TAP] ?: true,
+            announceDelayMs = preferences[ANNOUNCE_DELAY_MS] ?: 1200,
+            announceOnLongPress = preferences[ANNOUNCE_ON_LONG_PRESS] ?: true,
+            hourlyChimeEnabled = preferences[HOURLY_CHIME_ENABLED] ?: true,
+            chimeStartHour = preferences[CHIME_START_HOUR] ?: 6,
+            chimeEndHour = preferences[CHIME_END_HOUR] ?: 21,
+            callEndHomeEnabled = preferences[CALL_END_HOME_ENABLED] ?: false
         )
     }
 
@@ -141,6 +202,37 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun updateLauncherExitConfirmation(needConfirmation: Boolean) {
         dataStore.edit { it[LAUNCHER_EXIT_CONFIRMATION] = needConfirmation }
+    }
+
+    // ===== 卡片播报设置 =====
+
+    suspend fun updateAnnounceOnTap(enabled: Boolean) {
+        dataStore.edit { it[ANNOUNCE_ON_TAP] = enabled }
+    }
+
+    suspend fun updateAnnounceDelayMs(delayMs: Int) {
+        dataStore.edit { it[ANNOUNCE_DELAY_MS] = delayMs }
+    }
+
+    suspend fun updateAnnounceOnLongPress(enabled: Boolean) {
+        dataStore.edit { it[ANNOUNCE_ON_LONG_PRESS] = enabled }
+    }
+
+    // ===== 整点报时设置（2026-12-14 新增）=====
+
+    suspend fun updateHourlyChimeEnabled(enabled: Boolean) {
+        dataStore.edit { it[HOURLY_CHIME_ENABLED] = enabled }
+    }
+
+    suspend fun updateCallEndHomeEnabled(enabled: Boolean) {
+        dataStore.edit { it[CALL_END_HOME_ENABLED] = enabled }
+    }
+
+    suspend fun updateChimeHours(startHour: Int, endHour: Int) {
+        dataStore.edit {
+            it[CHIME_START_HOUR] = startHour.coerceIn(0, 23)
+            it[CHIME_END_HOUR] = endHour.coerceIn(0, 23)
+        }
     }
 
     /**

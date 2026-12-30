@@ -31,6 +31,28 @@ interface OpenMeteoApiService {
 }
 
 /**
+ * IP 定位接口（ipwho.is），独立于 Open-Meteo 的 baseUrl。
+ * 不需要任何权限，用于拿不到 GPS 时兜底。
+ * 选它是因为免费、无需 API key、且支持 HTTPS（Android 9 默认禁明文 HTTP）。
+ */
+interface IpLocationApiService {
+    @GET(".")
+    suspend fun getLocationByIp(): IpLocationResponse
+}
+
+/**
+ * IP 定位响应（ipwho.is 的字段）
+ */
+data class IpLocationResponse(
+    val success: Boolean? = null,
+    val city: String? = null,
+    val region: String? = null,
+    val country: String? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null
+)
+
+/**
  * Open-Meteo API response data class
  */
 data class OpenMeteoWeatherResponse(
