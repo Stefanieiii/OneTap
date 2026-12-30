@@ -1,5 +1,7 @@
 # OneTap 一键通
 
+[![Android CI](https://github.com/Stefanieiii/OneTap/actions/workflows/ci.yml/badge.svg)](https://github.com/Stefanieiii/OneTap/actions/workflows/ci.yml)
+
 <div align="center">
   <img src="app/src/main/ic_launcher-playstore.png" width="120" height="120" alt="OneTap Logo">
   <br>
