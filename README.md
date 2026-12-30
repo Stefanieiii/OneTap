@@ -223,7 +223,7 @@ gradlew.bat installDebug
 ## 📦 下载与安装
 
 ### 方式一：直接下载 APK（推荐给家属）
-1. 打开 [Releases](https://github.com/Stefanieiii/OneTap/releases) 页面，下载最新的 `app-debug.apk`
+1. 下载 [OneTap-v1.0.apk](https://github.com/Stefanieiii/OneTap/releases/download/v1.0/OneTap-v1.0.apk)（或到 [Releases](https://github.com/Stefanieiii/OneTap/releases) 页面选最新版本）
 2. 传到手机（微信/QQ/数据线均可），点击安装
 3. 首次安装需在系统弹窗里允许「安装未知来源应用」
 
